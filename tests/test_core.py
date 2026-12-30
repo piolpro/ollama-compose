@@ -18,5 +18,11 @@ class ComposeTests(unittest.TestCase):
         rules = {x["rule"] for x in validate_stack({"models":[{"name":"x"},{"name":"x"}]})}
         self.assertIn("OC004", rules)
 
+    def test_invalid_json_types_are_findings(self):
+        for port in [[], {}, True]:
+            with self.subTest(port=port):
+                rules = {f["rule"] for f in validate_stack({"models":[{"name":[]}], "ollama":{"port":port}})}
+                self.assertEqual(rules, {"OC003", "OC005"})
+
 if __name__ == "__main__":
     unittest.main()
