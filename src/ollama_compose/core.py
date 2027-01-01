@@ -24,13 +24,15 @@ def validate_stack(config):
             findings.append(finding("OC003", "error", "model name is required", path + ".name"))
         elif name in names:
             findings.append(finding("OC004", "error", "duplicate model name '{}'".format(name), path + ".name"))
-        names.add(name)
+        else:
+            names.add(name)
     ports = []
     for service, key in (("ollama", "port"),):
         value = config.get(service, {}).get(key, 11434) if isinstance(config.get(service, {}), dict) else 11434
-        if not isinstance(value, int) or value < 1 or value > 65535:
+        if type(value) is not int or value < 1 or value > 65535:
             findings.append(finding("OC005", "error", "{} port must be 1..65535".format(service), service + "." + key))
-        ports.append(value)
+        else:
+            ports.append(value)
     if len(ports) != len(set(ports)):
         findings.append(finding("OC006", "error", "host port conflict", "ports"))
     return findings
